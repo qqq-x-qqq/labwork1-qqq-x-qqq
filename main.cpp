@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <cstring>
-пш
+
 char keys[1024][101];
 char values[1024][101];
 int key_count = 0;
