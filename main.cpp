@@ -1,12 +1,13 @@
 #include <iostream>
 #include <fstream>
 #include <cstring>
+#include <cstdio>
 
 char keys[1024][101];
 char values[1024][101];
 int key_count = 0;
 
-char *read_file(const char *path) {
+char *ReadFile(const char *path) {
     std::ifstream file(path, std::ios::binary | std::ios::ate);
 
     int file_size = file.tellg();
@@ -20,7 +21,7 @@ char *read_file(const char *path) {
     return text;
 }
 
-int parsing_arguments(int argc, char *argv[], char *&template_path, char *&data_path, char *&output_path)
+int ParsingArguments(int argc, char *argv[], char *&template_path, char *&data_path, char *&output_path)
 {
     for (int i = 1; i < argc; i++)
     {
@@ -108,31 +109,31 @@ int parsing_arguments(int argc, char *argv[], char *&template_path, char *&data_
     return 0;
 }
 
-bool check_read_file(char *&path)
+bool CheckReadFile(char *&path)
 {
     std::ifstream file(path);
     return file.is_open();
 }
 
-bool check_write_file(char *&path)
+bool CheckWriteFile(char *&path)
 {
     std::ofstream file(path);
     return file.is_open();
 }
 
-int check_path(char *&template_path, char *&data_path, char *&output_path)
+int CheckPath(char *&template_path, char *&data_path, char *&output_path)
 {
-    if (!check_read_file(template_path))
+    if (!CheckReadFile(template_path))
     {
         return 3;
     }
-    if (!check_read_file(data_path))
+    if (!CheckReadFile(data_path))
     {
         return 3;
     }
     if (output_path != nullptr)
     {
-        if (!check_write_file(output_path))
+        if (!CheckWriteFile(output_path))
         {
             return 3;
         }
@@ -140,7 +141,7 @@ int check_path(char *&template_path, char *&data_path, char *&output_path)
     return 0;
 }
 
-bool check_comment(char* pointer)
+bool CheckComment(char* pointer)
 {
 
     while (*pointer == ' ')
@@ -161,23 +162,23 @@ bool check_comment(char* pointer)
     return false;
 }
 
-bool char_is_valid(char c)
+bool CharIsValid(char c)
 {
     return ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_');
 }
 
-bool string_is_valid(char *str)
+bool StringIsValid(char *str)
 {
     while (*str != '\0')
     {
-        if (!char_is_valid(*str))
+        if (!CharIsValid(*str))
             return false;
         str++;
     }
     return true;
 }
 
-void skip_spaces (char*& pointer){
+void SkipSpaces (char*& pointer){
     while (*pointer == ' ' || *pointer == '\t'){
         pointer++;
     }
@@ -190,10 +191,10 @@ void skip_spaces (char*& pointer){
 //     }
 // }
 
-bool read_word(char *&pointer, char *buffer, char separator)
+bool ReadWord(char *&pointer, char *buffer, char separator)
 {
     int i = 0;
-    skip_spaces(pointer);
+    SkipSpaces(pointer);
 
     while (*pointer != '\0' && *pointer != separator && *pointer != '\n') buffer[i++] = *pointer++;
     if (i == 0)
@@ -209,23 +210,23 @@ bool read_word(char *&pointer, char *buffer, char separator)
             break;
         }
     }
-    if (!string_is_valid(buffer))
+    if (!StringIsValid(buffer))
     {
         return false;
     }
     return true;
 }
 
-int parse_data_text(char* data_text) { 
+int ParseDataText(char* data_text) { 
     char* curr_pos = data_text;
 
     while(*curr_pos != '\0') {
 
-        skip_spaces(curr_pos);
+        SkipSpaces(curr_pos);
 
         if (*curr_pos == '\0') break;
 
-        if(check_comment(curr_pos) || *curr_pos == '\n' ) {
+        if(CheckComment(curr_pos) || *curr_pos == '\n' ) {
             while (*curr_pos != '\0' && *curr_pos != '\n') {
                 curr_pos++;
 
@@ -234,14 +235,14 @@ int parse_data_text(char* data_text) {
             continue;
         }
 
-        if (!read_word(curr_pos, (&keys[key_count][0]), '=' )) { // problem here 
+        if (!ReadWord(curr_pos, (&keys[key_count][0]), '=' )) { // problem here 
             return 5;
         }
 
         if (*curr_pos == '=') curr_pos++;
         else return 5;
 
-        if (!read_word(curr_pos, (&values[key_count][0]), '\n')) {
+        if (!ReadWord(curr_pos, (&values[key_count][0]), '\n')) {
             return 5;
         }
 
@@ -263,7 +264,7 @@ int parse_data_text(char* data_text) {
     return 0;
 }
 
-char* find_value(char* key) {
+char* FindValue(char* key) {
     for (int i = 0; i < key_count; i++) {
         if (strcmp(keys[i], key) == 0) {
             return values[i];
@@ -272,18 +273,18 @@ char* find_value(char* key) {
     return nullptr;
 }
 
-int template_process(char* template_text, std::ostream& output) {
+int TemplateProcess(char* template_text, std::ostream& output) {
     char* pos = template_text;
 
     while (*pos != '\0') {
         if (*pos == '{' && *(pos+1) == '{') {
             pos += 2;
-            skip_spaces(pos);
+            SkipSpaces(pos);
             int i = 0;
             char var_name[101];
 
             while (*pos != '\0' && *pos != '}' && *pos != ' ' && *pos != '\n') {
-                if (!char_is_valid(*pos)) {
+                if (!CharIsValid(*pos)) {
                     return 4;
                 }
                 var_name[i++]=*pos++;
@@ -293,14 +294,14 @@ int template_process(char* template_text, std::ostream& output) {
             }
 
             var_name[i] = '\0';
-            skip_spaces(pos);
+            SkipSpaces(pos);
 
             if (*pos != '}' || *(pos+1)!= '}') {
                 return 4;
             }
             pos += 2;
             
-            char* value = find_value(var_name);
+            char* value = FindValue(var_name);
             if (value == nullptr) {
                 return 1;
             }
@@ -321,20 +322,20 @@ int main(int argc, char *argv[])
     char *data_path = nullptr;
     char *output_path = nullptr;
 
-    int parse_result = parsing_arguments(argc, argv, template_path, data_path, output_path);
+    int parse_result = ParsingArguments(argc, argv, template_path, data_path, output_path);
     if (parse_result != 0)
     {
         return parse_result;
     }
 
-    int check_result = check_path(template_path, data_path, output_path);
+    int check_result = CheckPath(template_path, data_path, output_path);
     if (check_result != 0)
     {
         return check_result;
     }
 
-    char *template_text = read_file(template_path);
-    char *data_text = read_file(data_path);
+    char *template_text = ReadFile(template_path);
+    char *data_text = ReadFile(data_path);
 
     if (!template_text || !data_text) {
         delete[] template_text;
@@ -342,7 +343,7 @@ int main(int argc, char *argv[])
         return 3;
     } 
 
-    int data_result = parse_data_text(data_text);
+    int data_result = ParseDataText(data_text);
     if(data_result != 0) {
         delete[] template_text;
         delete[] data_text;
@@ -363,7 +364,7 @@ int main(int argc, char *argv[])
         have_output = true;
     }
 
-    int template_result = template_process(template_text, *output_stream);
+    int template_result = TemplateProcess(template_text, *output_stream);
 
     if (output_path != nullptr) {
         output_file.close();
