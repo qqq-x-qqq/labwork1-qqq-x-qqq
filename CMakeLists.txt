@@ -6,6 +6,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 enable_testing()
 
-add_executable(${PROJECT_NAME} main.cpp)
+add_executable(generator main.cpp)
 
 add_subdirectory(tests)
